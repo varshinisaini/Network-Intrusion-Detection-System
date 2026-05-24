@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#f0f2f5;font-family:'Rajdhani',sans-serif;color:#1a1d2e;min-height:100vh;}
+.shell{max-width:900px;margin:0 auto;padding:18px 16px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:#1a1d2e;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:20px;height:20px;}
+.logo-text{font-size:18px;font-weight:700;letter-spacing:1.5px;color:#1a1d2e;}
+.logo-sub{font-size:11px;color:#6b7080;letter-spacing:2px;font-family:'Share Tech Mono',monospace;}
+.status-pill{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e2e5ed;border-radius:20px;padding:5px 14px;font-size:12px;color:#3a7d44;font-weight:600;letter-spacing:.5px;}
+.dot-live{width:8px;height:8px;background:#3a7d44;border-radius:50%;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.metric{background:#fff;border:1px solid #e2e5ed;border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+.metric::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:3px 0 0 3px;}
+.metric.red::before{background:#d94040;}
+.metric.amber::before{background:#e07b1a;}
+.metric.blue::before{background:#2a6dd9;}
+.metric.green::before{background:#3a7d44;}
+.metric-label{font-size:11px;letter-spacing:1.5px;color:#8890a4;font-family:'Share Tech Mono',monospace;margin-bottom:4px;}
+.metric-val{font-size:26px;font-weight:700;line-height:1;letter-spacing:-0.5px;}
+.metric.red .metric-val{color:#d94040;}
+.metric.amber .metric-val{color:#e07b1a;}
+.metric.blue .metric-val{color:#2a6dd9;}
+.metric.green .metric-val{color:#3a7d44;}
+.metric-delta{font-size:11px;color:#8890a4;margin-top:3px;font-family:'Share Tech Mono',monospace;}
+.panels{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:16px;}
+.card{background:#fff;border:1px solid #e2e5ed;border-radius:12px;padding:16px;}
+.card-title{font-size:12px;letter-spacing:2px;color:#8890a4;font-family:'Share Tech Mono',monospace;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-title span{color:#1a1d2e;font-size:14px;font-weight:700;letter-spacing:.5px;}
+.alert-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:background .15s;}
+.alert-row:hover{background:#f7f8fa;}
+.sev{font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:4px;font-family:'Share Tech Mono',monospace;min-width:52px;text-align:center;}
+.sev.crit{background:#fce8e8;color:#d94040;}
+.sev.high{background:#fef0e0;color:#e07b1a;}
+.sev.med{background:#e8f0fd;color:#2a6dd9;}
+.sev.low{background:#e8f7ec;color:#3a7d44;}
+.alert-info{flex:1;}
+.alert-msg{font-size:13px;font-weight:600;color:#1a1d2e;}
+.alert-ip{font-size:11px;color:#8890a4;font-family:'Share Tech Mono',monospace;}
+.alert-time{font-size:11px;color:#b0b8c8;font-family:'Share Tech Mono',monospace;}
+.chart-area{height:120px;position:relative;margin-top:4px;}
+canvas#trafficChart{width:100%;height:120px;}
+.rule-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;margin-bottom:5px;background:#f7f8fa;}
+.rule-name{font-size:13px;font-weight:600;color:#1a1d2e;}
+.rule-meta{font-size:11px;color:#8890a4;font-family:'Share Tech Mono',monospace;}
+.rule-badge{font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;letter-spacing:.5px;}
+.rule-badge.on{background:#e8f7ec;color:#3a7d44;}
+.rule-badge.off{background:#f0f2f5;color:#8890a4;}
+.bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.proto-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.proto-label{font-size:12px;font-weight:600;min-width:44px;color:#1a1d2e;}
+.proto-bar-wrap{flex:1;background:#f0f2f5;border-radius:20px;height:10px;overflow:hidden;}
+.proto-bar{height:10px;border-radius:20px;}
+.proto-pct{font-size:11px;color:#8890a4;font-family:'Share Tech Mono',monospace;min-width:34px;text-align:right;}
+.geo-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:#f7f8fa;}
+.geo-flag{font-size:16px;margin-right:6px;}
+.geo-name{font-size:13px;font-weight:600;color:#1a1d2e;}
+.geo-count{font-size:12px;color:#8890a4;font-family:'Share Tech Mono',monospace;}
+.geo-bar-wrap{width:70px;background:#e2e5ed;border-radius:20px;height:6px;overflow:hidden;}
+.geo-bar{height:6px;border-radius:20px;background:#2a6dd9;}
+.footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 14px;background:#fff;border:1px solid #e2e5ed;border-radius:10px;}
+.footer-left{font-size:11px;color:#8890a4;font-family:'Share Tech Mono',monospace;}
+.footer-right{font-size:11px;color:#3a7d44;font-family:'Share Tech Mono',monospace;display:flex;align-items:center;gap:6px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#fff" stroke-width="1.2"/><circle cx="10" cy="10" r="3.5" fill="#3a7d44"/><line x1="10" y1="2" x2="10" y2="5" stroke="#fff" stroke-width="1.2"/><line x1="10" y1="15" x2="10" y2="18" stroke="#fff" stroke-width="1.2"/><line x1="2" y1="10" x2="5" y2="10" stroke="#fff" stroke-width="1.2"/><line x1="15" y1="10" x2="18" y2="10" stroke="#fff" stroke-width="1.2"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">SENTINEL·IDS</div>
+      <div class="logo-sub">NETWORK INTRUSION DETECTION SYSTEM</div>
+    </div>
+  </div>
+  <div class="status-pill"><div class="dot-live"></div>MONITORING ACTIVE</div>
+</div>
+
+<div class="metrics">
+  <div class="metric red">
+    <div class="metric-label">CRITICAL ALERTS</div>
+    <div class="metric-val" id="critVal">7</div>
+    <div class="metric-delta">▲ +3 last 15m</div>
+  </div>
+  <div class="metric amber">
+    <div class="metric-label">PACKETS / SEC</div>
+    <div class="metric-val" id="ppsVal">2,481</div>
+    <div class="metric-delta">~ normal range</div>
+  </div>
+  <div class="metric blue">
+    <div class="metric-label">ACTIVE RULES</div>
+    <div class="metric-val">12</div>
+    <div class="metric-delta">8 Snort · 4 Custom</div>
+  </div>
+  <div class="metric green">
+    <div class="metric-label">UPTIME</div>
+    <div class="metric-val">99.8<span style="font-size:14px">%</span></div>
+    <div class="metric-delta">06d 14h 22m</div>
+  </div>
+</div>
+
+<div class="panels">
+  <div class="card">
+    <div class="card-title">⚡ <span>LIVE ALERT FEED</span></div>
+    <div id="alertFeed">
+      <div class="alert-row"><div class="sev crit">CRIT</div><div class="alert-info"><div class="alert-msg">SQL Injection Attempt</div><div class="alert-ip">192.168.1.104 → 10.0.0.22</div></div><div class="alert-time">00:03s</div></div>
+      <div class="alert-row"><div class="sev high">HIGH</div><div class="alert-info"><div class="alert-msg">Port Scan Detected</div><div class="alert-ip">45.33.32.156 → 10.0.0.1</div></div><div class="alert-time">00:47s</div></div>
+      <div class="alert-row"><div class="sev crit">CRIT</div><div class="alert-info"><div class="alert-msg">Brute Force SSH</div><div class="alert-ip">178.62.0.99 → 10.0.0.5</div></div><div class="alert-time">01:12s</div></div>
+      <div class="alert-row"><div class="sev med">MED</div><div class="alert-info"><div class="alert-msg">DNS Tunneling Suspect</div><div class="alert-ip">10.0.0.44 → 8.8.8.8</div></div><div class="alert-time">02:05s</div></div>
+      <div class="alert-row"><div class="sev high">HIGH</div><div class="alert-info"><div class="alert-msg">ICMP Flood (DoS)</div><div class="alert-ip">203.0.113.9 → 10.0.0.1</div></div><div class="alert-time">03:30s</div></div>
+      <div class="alert-row"><div class="sev low">LOW</div><div class="alert-info"><div class="alert-msg">Unusual Port 8080</div><div class="alert-ip">10.0.0.77 → 10.0.0.9</div></div><div class="alert-time">04:55s</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🛡 <span>ACTIVE RULES</span></div>
+    <div class="rule-row"><div><div class="rule-name">ICMP Flood Guard</div><div class="rule-meta">sid:1001 · Snort</div></div><div class="rule-badge on">ACTIVE</div></div>
+    <div class="rule-row"><div><div class="rule-name">SSH Brute Force</div><div class="rule-meta">sid:1002 · Suricata</div></div><div class="rule-badge on">ACTIVE</div></div>
+    <div class="rule-row"><div><div class="rule-name">SQL Injection</div><div class="rule-meta">sid:1003 · Custom</div></div><div class="rule-badge on">ACTIVE</div></div>
+    <div class="rule-row"><div><div class="rule-name">DNS Exfiltration</div><div class="rule-meta">sid:1004 · Snort</div></div><div class="rule-badge on">ACTIVE</div></div>
+    <div class="rule-row"><div><div class="rule-name">ARP Spoofing</div><div class="rule-meta">sid:1005 · Custom</div></div><div class="rule-badge off">PAUSED</div></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:12px;">
+  <div class="card-title">📈 <span>NETWORK TRAFFIC — LAST 60s</span></div>
+  <div class="chart-area"><canvas id="trafficChart"></canvas></div>
+</div>
+
+<div class="bottom-panels">
+  <div class="card">
+    <div class="card-title">🔵 <span>PROTOCOL BREAKDOWN</span></div>
+    <div class="proto-row"><div class="proto-label">TCP</div><div class="proto-bar-wrap"><div class="proto-bar" style="width:72%;background:#2a6dd9;"></div></div><div class="proto-pct">72%</div></div>
+    <div class="proto-row"><div class="proto-label">UDP</div><div class="proto-bar-wrap"><div class="proto-bar" style="width:18%;background:#e07b1a;"></div></div><div class="proto-pct">18%</div></div>
+    <div class="proto-row"><div class="proto-label">ICMP</div><div class="proto-bar-wrap"><div class="proto-bar" style="width:7%;background:#d94040;"></div></div><div class="proto-pct">7%</div></div>
+    <div class="proto-row"><div class="proto-label">OTHER</div><div class="proto-bar-wrap"><div class="proto-bar" style="width:3%;background:#8890a4;"></div></div><div class="proto-pct">3%</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🌐 <span>TOP ATTACK ORIGINS</span></div>
+    <div class="geo-item"><span class="geo-flag">🇷🇺</span><div style="flex:1"><div class="geo-name">Russia</div></div><div style="display:flex;align-items:center;gap:8px"><div class="geo-count">341</div><div class="geo-bar-wrap"><div class="geo-bar" style="width:90%"></div></div></div></div>
+    <div class="geo-item"><span class="geo-flag">🇨🇳</span><div style="flex:1"><div class="geo-name">China</div></div><div style="display:flex;align-items:center;gap:8px"><div class="geo-count">278</div><div class="geo-bar-wrap"><div class="geo-bar" style="width:74%"></div></div></div></div>
+    <div class="geo-item"><span class="geo-flag">🇺🇸</span><div style="flex:1"><div class="geo-name">USA</div></div><div style="display:flex;align-items:center;gap:8px"><div class="geo-count">143</div><div class="geo-bar-wrap"><div class="geo-bar" style="width:40%"></div></div></div></div>
+    <div class="geo-item"><span class="geo-flag">🇧🇷</span><div style="flex:1"><div class="geo-name">Brazil</div></div><div style="display:flex;align-items:center;gap:8px"><div class="geo-count">89</div><div class="geo-bar-wrap"><div class="geo-bar" style="width:24%"></div></div></div></div>
+    <div class="geo-item"><span class="geo-flag">🇮🇩</span><div style="flex:1"><div class="geo-name">Indonesia</div></div><div style="display:flex;align-items:center;gap:8px"><div class="geo-count">54</div><div class="geo-bar-wrap"><div class="geo-bar" style="width:15%"></div></div></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-left">ENGINE: SNORT 3.1 + SURICATA 6.0 &nbsp;|&nbsp; INTERFACE: eth0 &nbsp;|&nbsp; PCAP MODE: LIVE</div>
+  <div class="footer-right"><div class="dot-live"></div><span id="clockEl"></span></div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const labels=[];
+const normal=[];
+const threat=[];
+for(let i=59;i>=0;i--){labels.push(i+'s');normal.push(Math.floor(1800+Math.random()*900));threat.push(Math.floor(20+Math.random()*200));}
+const ctx=document.getElementById('trafficChart').getContext('2d');
+new Chart(ctx,{
+  type:'line',
+  data:{
+    labels,
+    datasets:[
+      {label:'Normal',data:normal,borderColor:'#2a6dd9',backgroundColor:'rgba(42,109,217,0.08)',borderWidth:1.5,tension:.4,pointRadius:0,fill:true},
+      {label:'Suspicious',data:threat,borderColor:'#d94040',backgroundColor:'rgba(217,64,64,0.08)',borderWidth:1.5,tension:.4,pointRadius:0,fill:true}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,labels:{font:{size:11,family:'Share Tech Mono'},color:'#8890a4',boxWidth:12,padding:16}}},
+    scales:{
+      x:{ticks:{display:false},grid:{color:'#f0f2f5'}},
+      y:{ticks:{font:{size:10,family:'Share Tech Mono'},color:'#8890a4'},grid:{color:'#f0f2f5'}}
+    }
+  }
+});
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clockEl').textContent=n.toLocaleTimeString('en-GB',{hour12:false});
+}
+updateClock();setInterval(updateClock,1000);
+
+setInterval(()=>{
+  document.getElementById('ppsVal').textContent=(2100+Math.floor(Math.random()*900)).toLocaleString();
+},2000);
+</script>
+</body>
+</html>
